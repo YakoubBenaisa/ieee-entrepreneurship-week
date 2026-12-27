@@ -113,3 +113,10 @@ header .btn{background:var(--bg)}
 ::view-transition-old(halo){display:none}::view-transition-new(halo){animation:none}::view-transition-group(halo){animation:none;z-index:2}
 .flip #theme svg{animation:turn .9s var(--out)}@keyframes turn{from{transform:rotate(-200deg) scale(.2);opacity:0}}
 .fade *,.fade ::before,.fade ::after{transition:background-color .6s,color .6s,border-color .6s!important}
+
+/* the travelling bulb and its place in the corner */
+.lamp{position:fixed;z-index:41;pointer-events:none;will-change:transform}.lamp[hidden],.dock[hidden]{display:none}.lamp div{width:100%;height:100%}.lamp img{width:100%;height:100%;object-fit:contain}.lamp-on #bulb{visibility:hidden}
+.dock{--d:84px;position:fixed;z-index:40;top:calc(100vh - var(--d) - 24px);top:calc(100svh - var(--d) - 24px);inset-inline-end:28px;width:var(--d);height:var(--d);padding:0;border:2px solid var(--key);border-radius:50%;background:var(--card);cursor:pointer;visibility:hidden;box-shadow:0 10px 34px rgb(36 9 52/.35)}.dock:hover{box-shadow:0 0 0 6px color-mix(in srgb,var(--key) 28%,transparent)}
+@media(max-width:800px){.dock{--d:58px;top:calc(100vh - var(--d) - 16px);top:calc(100svh - var(--d) - 16px);inset-inline-end:14px}footer{padding-bottom:160px}.bar{bottom:94px}}
+/* desktop hero: more air between the title and the bulb */
+@media(min-width:801px){.hero,header{padding-inline:clamp(20px,3.6vw,64px)}header .wrap{max-width:1760px}footer{padding-bottom:150px}.hero .wrap{max-width:1760px;column-gap:clamp(32px,6vw,120px)}.hero h1{font-size:clamp(28px,5.4vw,98px)}.art{justify-self:end;margin-inline-end:-3vw}}

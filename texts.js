@@ -2,7 +2,7 @@
 window.TEXTS={
 full:['IEEE Entrepreneurship Week Competition, Algeria Section','IEEE Entrepreneurship Week Competition, Section Algérie','مسابقة أسبوع IEEE لريادة الأعمال، قسم الجزائر'],
 bar:['Sample names, photos, logos and date','Noms, photos, logos et date d’exemple','الأسماء والصور والشعارات والتاريخ للعرض فقط'],
-skip:['Skip to content','Aller au contenu','انتقل إلى المحتوى'],home:['Home','Accueil','الصفحة الرئيسية'],menu:['Menu','Menu','القائمة'],lang:['Language','Langue','اللغة'],light:['Switch to light mode','Passer en mode clair','التبديل إلى الوضع الفاتح'],dark:['Switch to dark mode','Passer en mode sombre','التبديل إلى الوضع الداكن'],
+skip:['Skip to content','Aller au contenu','انتقل إلى المحتوى'],totop:['Back to top','Retour en haut','العودة إلى الأعلى'],home:['Home','Accueil','الصفحة الرئيسية'],menu:['Menu','Menu','القائمة'],lang:['Language','Langue','اللغة'],light:['Switch to light mode','Passer en mode clair','التبديل إلى الوضع الفاتح'],dark:['Switch to dark mode','Passer en mode sombre','التبديل إلى الوضع الداكن'],
 'nav.home':['Event','L’événement','الحدث'],'nav.program':['Program','Programme','البرنامج'],'nav.speakers':['Speakers','Intervenants','المتحدثون'],'nav.partners':['Partners','Partenaires','الشركاء'],'nav.team':['Team','Équipe','الفريق المنظم'],
 cta:['Register your team','Inscrire votre équipe','سجّل فريقك'],see:['See the program','Voir le programme','اطّلع على البرنامج'],
 h1a:['IEEE', 'IEEE', 'مسابقة أسبوع IEEE'],h1b:['Entrepreneurship', 'Entrepreneurship', 'لريادة الأعمال'],sec:['Algeria Section','Section Algérie','قسم الجزائر'],theme:['Advancing Technology for Humanity','Faire progresser la technologie au service de l’humanité','تطوير التكنولوجيا من أجل الإنسانية'],

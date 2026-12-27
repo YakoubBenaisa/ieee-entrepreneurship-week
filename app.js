@@ -45,14 +45,29 @@ const seat=()=>{let x=art.offsetWidth/2,y=art.offsetHeight/2+Math.min(art.offset
 const fit=()=>{if(cur!=='home'||booting)return;const s=seat();board.resize(s.x,s.y)};
 new IntersectionObserver(e=>heroSeen=e.at(-1).isIntersecting).observe(hero);
 if(!calm)gsap.ticker.add((z,ms)=>{if(heroSeen&&cur==='home'&&!document.hidden&&performance.now()>still)board.tick(Math.min(ms,50)/1000)});
-if(matchMedia('(hover:hover)').matches&&!calm){const rx=gsap.quickTo(art,'rotationY',{duration:1,ease:'power3'}),ry=gsap.quickTo(art,'rotationX',{duration:1,ease:'power3'}),px=gsap.quickTo(art,'x',{duration:1.2,ease:'power3'});gsap.set(art,{transformPerspective:900});
+if(matchMedia('(hover:hover)').matches&&!calm){const tilt=$('#lamp div');const rx=gsap.quickTo(tilt,'rotationY',{duration:1,ease:'power3'}),ry=gsap.quickTo(tilt,'rotationX',{duration:1,ease:'power3'}),px=gsap.quickTo(tilt,'x',{duration:1.2,ease:'power3'});gsap.set(tilt,{transformPerspective:900});hero.addEventListener('pointerleave',()=>{rx(0);ry(0);px(0)});
 hero.addEventListener('pointermove',e=>{const b=hero.getBoundingClientRect(),y=e.clientY-b.top;hero.style.setProperty('--mx',e.clientX+'px');hero.style.setProperty('--my',y+'px');const n=e.clientX/innerWidth-.5;rx(n*22);ry((e.clientY/innerHeight-.5)*-16);px(n*26)});
 document.addEventListener('pointermove',e=>{const b=e.target.closest?.('.btn');if(b){const r=b.getBoundingClientRect();gsap.to(b,{x:(e.clientX-r.left-r.width/2)*.16,y:(e.clientY-r.top-r.height/2)*.22,duration:.5,ease:'power3.out'})}});document.addEventListener('pointerout',e=>{const b=e.target.closest?.('.btn');if(b&&!b.contains(e.relatedTarget))gsap.to(b,{x:0,y:0,duration:.9,ease:'elastic.out(1,.4)'})})}
 
 /* scroll motion for the page on screen; rebuilt when the page or language changes */
 let scene=null,cable=null;
+/* the bulb leaves its chip while scrolling, shrinks and settles in the corner, where it leads back to the top */
+const lamp=$('#lamp'),dock=$('#dock');let flown=false;
+const lampOff=()=>{lamp.hidden=dock.hidden=true;R.classList.remove('lamp-on')};
+dock.onclick=()=>{top(0,true);$('#main').focus({preventScroll:true})};
+function lampOn(){
+lamp.hidden=dock.hidden=false;R.classList.add('lamp-on');flown=false;
+let x=0,y=0;for(let e=art;e;e=e.offsetParent){x+=e.offsetLeft;y+=e.offsetTop}const w=art.offsetWidth,h=art.offsetHeight,d=dock.offsetWidth;
+Object.assign(lamp.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'});
+const dx=dock.offsetLeft+d/2-x-w/2,dy=dock.offsetTop+d/2-y-h/2-d*.06,k=d*1.22/Math.min(w,h),lean=dx<0?-1:1;
+gsap.set(lamp,{x:0,y:0,scale:1,rotation:0});gsap.set(dock,{autoAlpha:0,scale:.4});
+gsap.timeline({defaults:{duration:1,ease:'none'},scrollTrigger:{trigger:hero,start:'top top',end:()=>'+='+innerHeight*.85,scrub:.8,onUpdate(s){const f=s.progress>.03;if(f&&!flown&&heroSeen)board.burst(false);flown=f}}})
+.to(lamp,{x:dx,ease:'sine.inOut'},0).to(lamp,{y:-innerHeight*.07,duration:.3,ease:'sine.out'},0).to(lamp,{y:dy,duration:.7,ease:'sine.inOut'},.3).to(lamp,{scale:k,ease:phone()?'power2.out':'power2.inOut'},0)
+.to(lamp,{rotation:16*lean,duration:.5,ease:'sine.inOut'},0).to(lamp,{rotation:0,duration:.5,ease:'sine.inOut'},.5)
+.to(dock,{autoAlpha:1,scale:1,duration:.22,ease:'back.out(1.8)'},.78);
+gsap.to($('img',lamp),{y:-14,duration:2.2,ease:'sine.inOut',yoyo:true,repeat:-1})}
 function motion(){
-scene?.revert();cable=null;if(calm){$$('.route li').forEach(e=>e.classList.add('hit'));drawRoute();return}
+scene?.revert();cable=null;lampOff();if(calm){$$('.route li').forEach(e=>e.classList.add('hit'));drawRoute();return}
 const view=$(`[data-view=${cur}]`),one=(el,from,to={})=>gsap.from(el,{...from,duration:1.1,ease:'expo.out',...to,scrollTrigger:{trigger:to.trigger||el,start:'top 86%',once:true}});
 scene=gsap.context(()=>{
 $$('h2,.head h1',view).forEach(h=>{const sp=new SplitText(h,{type:'words',wordsClass:'w',aria:'none'});one(sp.words,{yPercent:70,opacity:0,rotation:rtl()?0:3},{trigger:h,stagger:.055});gsap.fromTo(h,{'--r':0},{'--r':1,duration:1.1,delay:.3,ease:'expo.out',scrollTrigger:{trigger:h,start:'top 86%',once:true}})});
@@ -61,8 +76,8 @@ $$('.tiles li,.clubs li,.day,.guests li',view).forEach((e,i)=>one(e,{y:50,opacit
 $$('.ring,.chev',view).forEach(e=>gsap.fromTo(e,{yPercent:-14},{yPercent:18,ease:'none',scrollTrigger:{trigger:e.parentNode,start:'top bottom',end:'bottom top',scrub:true}}));
 $$('.glass',view).forEach(e=>gsap.to(e,{y:-18,duration:2.4,ease:'sine.inOut',yoyo:true,repeat:-1}));
 if(cur!=='home')return;
-gsap.to(bulb,{y:-14,duration:2.2,ease:'sine.inOut',yoyo:true,repeat:-1});
-gsap.timeline({scrollTrigger:{trigger:hero,start:'top top',end:'bottom 15%',scrub:.6}}).fromTo(art,{y:0,scale:1},{y:()=>-innerHeight*1.15,scale:1.18,ease:'power2.in'},0).fromTo('.txt',{y:0,opacity:1},{y:90,opacity:0,ease:'power1.in'},0);
+lampOn();
+gsap.timeline({scrollTrigger:{trigger:hero,start:'top top',end:'bottom 15%',scrub:.6}}).fromTo('.txt',{y:0,opacity:1},{y:90,opacity:0,ease:'power1.in'},0);
 gsap.fromTo('#say .wd',{opacity:.14},{opacity:1,stagger:.1,ease:'none',scrollTrigger:{trigger:'#say',start:'top 78%',end:'bottom 48%',scrub:.4}});
 one('.pin',{y:120,opacity:0},{duration:1.4});one($$('#info>*'),{y:46,opacity:0},{trigger:'#info',stagger:.1});
 $$('.stack li').forEach((c,i,a)=>{gsap.fromTo($('img',c),{yPercent:-5},{yPercent:5,ease:'none',scrollTrigger:{trigger:c,start:'top bottom',end:'bottom top',scrub:true}});if(i<a.length-1)gsap.to(c,{scale:.9+i*.018,ease:'none',scrollTrigger:{trigger:a[i+1],start:'top bottom',end:'top 110px',scrub:true}})});
@@ -94,7 +109,7 @@ const route=()=>{if(location.hash==='#main'||busy)return;if(want()===cur)return 
 addEventListener('hashchange',route);document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#/"]');if(a&&(a.getAttribute('href').slice(2)||'home')===cur){menu(false);top(0,true)}});
 $('#lang').onclick=e=>{const l=e.target.closest('button')?.dataset.l;if(!l||l===R.lang||busy)return;save('iew-lang',l);turn(()=>{scene?.revert();scene=null;R.lang=l;R.dir=l==='ar'?'rtl':'ltr';L=langs.indexOf(l);render();top(0)})};
 /* light and dark: the light opens from the button and goes back into it; in the dark the bulb flickers on and feeds the board */
-const glow=dark=>{const g=$$(`[data-view=${cur}] :is(#bulb,.glass)`);gsap.killTweensOf(g,'filter');const q=gsap.timeline({onComplete(){gsap.set(g,{clearProps:'filter'})}});
+const glow=dark=>{const g=$$(`[data-view=${cur}] :is(#bulb,.glass)${cur==='home'?',#lamp img':''}`);gsap.killTweensOf(g,'filter');const q=gsap.timeline({onComplete(){gsap.set(g,{clearProps:'filter'})}});
 if(dark){q.set(g,{filter:'brightness(.12)'});[[1.5,.05],[.2,.07],[1.1,.05],[.3,.11],[1.9,.12]].forEach(([n,d],i)=>q.to(g,{filter:`brightness(${n})`,duration:d,ease:'none'},i?'>':.42));q.to(g,{filter:'brightness(1)',duration:.9,ease:'power2.out'})}
 else q.fromTo(g,{filter:'brightness(2.2)'},{filter:'brightness(1)',duration:.9,ease:'power2.out'},.1);
 if(cur==='home'&&heroSeen&&!booting)q.add(()=>board.burst(!dark),dark?.82:.95)};
